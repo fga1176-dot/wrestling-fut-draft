@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MADWRESTLING FUT Style</title>
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --card-bg: #161b22;
+      --accent-gold: #f1c40f;
+      --accent-red: #e74c3c;
+      --accent-blue: #3498db;
+      --accent-green: #2ecc71;
+      --accent-purple: #9b59b6;
+      --text-color: #ffffff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 { margin-bottom: 2px; color: var(--accent-gold); font-size: 24px; }
+    .subtitle { margin-top: 0; color: #8b949e; font-size: 13px; }
+
+    .coins-display {
+      background: #1f2937;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      background: var(--accent-red);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      font-size: 12px;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    .btn-gold { background: var(--accent-gold); color: #000; }
+    .btn-blue { background: var(--accent-blue); color: white; }
+    .btn-green { background: var(--accent-green); color: white; }
+    .btn-purple { background: var(--accent-purple); color: white; }
+
+    .game-section {
+      display: none;
+      width: 100%;
+      max-width: 850px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      border: 1px solid #30363d;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .active { display: block; }
+
+    .filter-panel {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+      background: #0d1117;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .filter-group label {
+      font-size: 10px;
+      color: #8b949e;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .filter-panel select {
+      background: #161b22;
+      color: #fff;
+      border: 1px solid #30363d;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .cards-container {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    /* CARTAS TIPO FUT */
+    .fut-card-wrapper {
+      position: relative;
+      width: 125px;
+      height: 190px;
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .fut-card-wrapper:hover { transform: scale(1.05); }
+
+    .fut-card {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(
+        12% 0%, 88% 0%, 
+        100% 8%, 100% 88%, 
+        50% 100%, 
+        0% 88%, 0% 8%
+      );
+      box-sizing: border-box;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .card-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 1;
+      background: rgba(0,0,0,0.25);
+    }
+
+    /* Fondos Gradiente por Defecto cuando no hay URL de imagen personalizada */
+    .fut-card.plata:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 50%, #4b5563 100%);
+      color: #111827;
+    }
+
+    .fut-card.oro:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #b45309 100%);
+      color: #451a03;
+    }
+
+    .fut-card.leyenda:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #ffffff 0%, #fef3c7 50%, #d97706 100%);
+      color: #78350f;
+    }
+
+    .fut-card.retro:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #00d2ff 0%, #003366 50%, #000c1a 100%);
+      color: #e6f1ff;
+    }
+
+    /* NUEVAS 5 CALIDADES DE CARTAS */
+    .fut-card.summerslam26:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 50%, #ff6e7f 100%);
+      color: #fff;
+    }
+
+    .fut-card.summerslam25:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #ff4e50 0%, #f9d423 100%);
+      color: #fff;
+    }
+
+    .fut-card.wrestlemania42:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #000;
+    }
+
+    .fut-card.wrestlemania41:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #8a2387 0%, #e94057 50%, #f27121 100%);
+      color: #fff;
+    }
+
+    .fut-card.regresos:not([style*="background-image"]) {
+      background: linear-gradient(135deg, #4776e6 0%, #8e54e9 100%);
+      color: #fff;
+    }
+
+    .fut-card-wrapper.locked {
+      filter: grayscale(100%) brightness(0.4);
+      opacity: 0.6;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 26px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+      line-height: 0.9;
+      text-shadow: 1px 1px 2px #000;
+      color: #fff;
+    }
+
+    .card-rating { font-size: 20px; font-weight: 800; }
+    .card-pos { font-size: 8px; font-weight: 800; text-transform: uppercase; margin-top: 2px; }
+
+    .card-face {
+      width: 65px;
+      height: 65px;
+      margin-top: 13px;
+      margin-left: 25px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .card-face img {
+      width: 125%;
+      height: 115%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background-color: #1a1a1a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .card-name {
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-top: 3px;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 3;
+      color: #fff;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    .card-divider {
+      width: 85%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.4);
+      margin: 2px 0;
+      z-index: 3;
+    }
+
+    .card-stats {
+      width: 90%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px 4px;
+      font-size: 7.5px;
+      font-weight: 800;
+      z-index: 3;
+      color: #fff;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .stat-item { display: flex; justify-content: space-between; }
+    .stat-value { font-weight: 900; }
+
+    /* MODO DRAFT Y BATALLAS */
+    .pitch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      justify-items: center;
+      background: #1a2318;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #2e3d2a;
+    }
+
+    .battle-field {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 15px;
+      background: #111;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #333;
+    }
+
+    .stat-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .score-board {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+    }
+
+    .result-banner {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      display: none;
+    }
+
+    .result-banner.win { background: #27ae60; color: #fff; }
+    .result-banner.lose { background: #c0392b; color: #fff; }
+
+    /* TIENDA DE SOBRES */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .pack-card {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pack-card h3 { margin: 0; color: var(--accent-gold); font-size: 16px; }
+    .pack-card p { font-size: 11px; color: #8b949e; margin: 0; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #30363d;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    .collection-stats {
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: var(--accent-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>WWE DRAFT SIMULATOR</h1>
+  <p class="subtitle">Abre Sobres, Personaliza tus Cartas y Domina el Ring</p>
+
+  <div class="coins-display">
+    🪙 Monedas: <span id="user-coins">500</span>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn-gold" onclick="switchTab('pack-opener')">🎁 Sobres</button>
+    <button class="btn-blue" onclick="switchTab('shop-mode')">🛒 Tienda</button>
+    <button onclick="switchTab('draft-mode')">🤼 Modo Draft</button>
+    <button class="btn-blue" onclick="switchTab('collection-mode')">🎴 Mi Colección</button>
+    <button class="btn-green" onclick="switchTab('fatal-mode')">⚔️ Batalla Fatal</button>
+    <button class="btn-purple" onclick="switchTab('rumble-mode')">👑 Royal Rumble</button>
+    <button class="btn-gold" onclick="switchTab('kotr-mode')">👑 King of the Ring</button>
+  </div>
+
+  <!-- ABRIR SOBRES BASE -->
+  <div id="pack-opener" class="game-section active">
+    <h2>Sobre Gratis Estándar</h2>
+    <button class="btn-gold" onclick="openPack('standard')">Abrir Sobre Gratuito</button>
+    <div id="pack-results" class="cards-container"></div>
+  </div>
+
+  <!-- TIENDA DE SOBRES (AMPLIADA) -->
+  <div id="shop-mode" class="game-section">
+    <h2>Tienda de Sobres</h2>
+    <div class="shop-grid">
+      <div class="pack-card">
+        <h3>Pack Estándar</h3>
+        <p>Mayor probabilidad de cartas comunes y de bajo OVL.</p>
+        <button class="btn-gold" onclick="buyPack('standard', 100)">Comprar (100 🪙)</button>
+      </div>
+      <div class="pack-card">
+        <h3>Pack Oro+</h3>
+        <p>Alta probabilidad de cartas con OVL > 85 y categoría Oro.</p>
+        <button class="btn-gold" onclick="buyPack('gold_plus', 300)">Comprar (300 🪙)</button>
+      </div>
+      <div class="pack-card">
+        <h3>Pack Leyendas & Retro</h3>
+        <p>Probabilidad aumentada de sacar Leyendas u OVL cercano a 100.</p>
+        <button class="btn-gold" onclick="buyPack('legend', 600)">Comprar (600 🪙)</button>
+      </div>
+      <div class="pack-card">
+        <h3>Pack SummerSlam</h3>
+        <p>Probabilidad de obtener cartas SummerSlam 25' y 26'.</p>
+        <button class="btn-gold" onclick="buyPack('summerslam', 750)">Comprar (750 🪙)</button>
+      </div>
+      <div class="pack-card">
+        <h3>Pack WrestleMania</h3>
+        <p>Aumenta las opciones de desbloquear cartas WrestleMania 41 y 42.</p>
+        <button class="btn-gold" onclick="buyPack('wrestlemania', 900)">Comprar (900 🪙)</button>
+      </div>
+      <div class="pack-card">
+        <h3>Pack Regresos Espectaculares</h3>
+        <p>Especializado en la edición especial Regresos.</p>
+        <button class="btn-gold" onclick="buyPack('regresos', 1000)">Comprar (1000 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO DRAFT -->
+  <div id="draft-mode" class="game-section">
+    <h2>Crea tu Stable</h2>
+    <div class="pitch" id="pitch-container"></div>
+  </div>
+
+  <!-- COLECCIÓN DE CARTAS -->
+  <div id="collection-mode" class="game-section">
+    <h2>Álbum de Cartas</h2>
+    <p style="font-size:11px; color:#8b949e;">*(Al cambiar el fondo de una calidad, ¡todas las cartas de esa misma calidad lo adoptarán!)*</p>
+    <div id="collection-info" class="collection-stats">Desbloqueadas: 0 / 0</div>
+    
+    <div class="filter-panel">
+      <div class="filter-group">
+        <label>Calidad / Tipo</label>
+        <select id="filter-type" onchange="renderCollection()">
+          <option value="all">Todas</option>
+          <option value="leyenda">Leyenda</option>
+          <option value="oro">Oro</option>
+          <option value="plata">Plata</option>
+          <option value="retro">Retro</option>
+          <option value="summerslam26">SummerSlam 26'</option>
+          <option value="summerslam25">SummerSlam 25'</option>
+          <option value="wrestlemania42">WrestleMania 42</option>
+          <option value="wrestlemania41">WrestleMania 41</option>
+          <option value="regresos">Regresos</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Ordenar Por</label>
+        <select id="sort-by" onchange="renderCollection()">
+          <option value="rating_desc">Media: Mayor a Menor</option>
+          <option value="rating_asc">Media: Menor a Mayor</option>
+          <option value="stat_fue">Estadística: Fuerza</option>
+          <option value="stat_res">Estadística: Resistencia</option>
+          <option value="stat_vel">Estadística: Velocidad</option>
+          <option value="stat_mic">Estadística: Micrófono</option>
+          <option value="stat_tec">Estadística: Técnica</option>
+          <option value="stat_car">Estadística: Carisma</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="collection-container" class="cards-container"></div>
+  </div>
+
+  <!-- BATALLA FATAL -->
+  <div id="fatal-mode" class="game-section">
+    <h2>Batalla Fatal de Equipos (VS CPU)</h2>
+    <div id="fatal-status" class="score-board">Genera tu Roster en Modo Draft para jugar</div>
+    <button class="btn-green" id="btn-start-fatal" onclick="startFatalBattle()">Iniciar Batalla Fatal</button>
+    <div class="battle-field" id="battle-field-container" style="display:none;">
+      <div>
+        <h4>Tu Luchador</h4>
+        <div id="user-active-card"></div>
+      </div>
+      <div>
+        <h3>VS</h3>
+        <div id="attribute-buttons" class="stat-selector"></div>
+      </div>
+      <div>
+        <h4>Rival (CPU)</h4>
+        <div id="cpu-active-card"></div>
+      </div>
+    </div>
+    <div id="fatal-result-banner" class="result-banner"></div>
+  </div>
+
+  <!-- MODO ROYAL RUMBLE -->
+  <div id="rumble-mode" class="game-section">
+    <h2>Modo Royal Rumble (Supervivencia)</h2>
+    <div id="rumble-status" class="score-board">Usa tu Roster del Draft para sobrevivir</div>
+    <button class="btn-purple" id="btn-start-rumble" onclick="startRoyalRumble()">Iniciar Royal Rumble</button>
+    <div id="rumble-arena" style="display:none; margin-top:15px;">
+      <div id="rumble-info" style="margin-bottom:10px; font-weight:bold;">Rival actual: 1/24</div>
+      <div class="battle-field">
+        <div>
+          <h4>Tu Luchador Activo</h4>
+          <div id="rumble-user-card"></div>
+        </div>
+        <div>
+          <h3>VS</h3>
+          <div id="rumble-attr-buttons" class="stat-selector"></div>
+        </div>
+        <div>
+          <h4>Luchador Entrante CPU</h4>
+          <div id="rumble-cpu-card"></div>
+        </div>
+      </div>
+    </div>
+    <div id="rumble-result-banner" class="result-banner"></div>
+  </div>
+
+  <!-- NUEVO JUEGO: KING OF THE RING -->
+  <div id="kotr-mode" class="game-section">
+    <h2>Torneo King of the Ring</h2>
+    <div id="kotr-status" class="score-board">Supera las 3 rondas (Cuartos, Semifinal y Final) para coronarte</div>
+    <button class="btn-gold" id="btn-start-kotr" onclick="startKotrTournament()">Iniciar Torneo</button>
+    <div id="kotr-arena" style="display:none; margin-top:15px;">
+      <div id="kotr-round-info" style="margin-bottom:10px; font-weight:bold;">Ronda actual: Cuartos de Final</div>
+      <div class="battle-field">
+        <div>
+          <h4>Tu Luchador</h4>
+          <div id="kotr-user-card"></div>
+        </div>
+        <div>
+          <h3>VS</h3>
+          <div id="kotr-attr-buttons" class="stat-selector"></div>
+        </div>
+        <div>
+          <h4>Rival del Torneo</h4>
+          <div id="kotr-cpu-card"></div>
+        </div>
+      </div>
+    </div>
+    <div id="kotr-result-banner" class="result-banner"></div>
+  </div>
+
+  <!-- MODAL SELECCIÓN DRAFT -->
+  <div class="modal-overlay" id="draft-modal">
+    <div class="modal-content">
+      <h3>Selecciona un luchador</h3>
+      <div id="draft-options" class="cards-container"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZAR FONDO POR CALIDAD -->
+  <div class="modal-overlay" id="bg-modal">
+    <div class="modal-content">
+      <h3>Personalizar Fondo de Calidad</h3>
+      <p style="font-size: 12px; color: #8b949e;">Pega el enlace de una imagen. Se aplicará a <span id="target-quality-name" style="color:var(--accent-gold); font-weight:bold;"></span>:</p>
+      <input type="text" id="bg-url-input" class="input-field" placeholder="https://ejemplo.com/fondo.jpg">
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 10px;">
+        <button class="btn-gold" onclick="saveQualityBg()">Guardar Fondo para la Calidad</button>
+        <button class="btn-blue" onclick="removeQualityBg()">Restablecer Fondo</button>
+        <button onclick="closeBgModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666666'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>`;
+
+    const database = [
+    { id: 1, name: "Undertaker", pos: "Dominante", rating: 99, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqbjJjIzskhcOzpFSzWt0p3gUC88rlQ8qnp8O--yimKQ&s=10", stats: { fue: 98, res: 99, vel: 75, mic: 90, tec: 92, car: 99 } },
+      { id: 2, name: "John Cena", pos: "Dominante", rating: 99, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcysdZagOHYk8UKDsR4k9rd_8fzTkLoAeQzmLa-KJ_Lw&s=10", stats: { fue: 95, res: 98, vel: 80, mic: 99, tec: 88, car: 99 } },
+      { id: 3, name: "Stone Cold", pos: "Agresivo", rating: 99, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI2G7pgYnJ2D5wUKe6lqfVYXgW0Lut1MUXvtiAf30QrQ&s=10", stats: { fue: 94, res: 95, vel: 82, mic: 98, tec: 85, car: 99 } },
+      { id: 4, name: "The Rock", pos: "Tecnico", rating: 93, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtjKY5p8lSYVxBDTjEgH7Fp1rzlwHN-qItXCgQRiLO7w&s=10", stats: { fue: 92, res: 92, vel: 84, mic: 100, tec: 89, car: 100 } },
+      { id: 5, name: "Brock Lesnar", pos: "Agresivo", rating: 92, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAm_tchsJDeECTIQBy9IILtMTCl9KZbzQHR-2xQCSZHA&s=10", stats: { fue: 99, res: 96, vel: 88, mic: 70, tec: 84, car: 92 } },
+      { id: 6, name: "AJ Styles", pos: "Tecnico", rating: 96, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOu6VNY3olTN0XoX0DMRPBbKpFLc0FcYPAVVNa0Hc3CA&s=10", stats: { fue: 81, res: 88, vel: 86, mic: 85, tec: 96, car: 90 } },
+      { id: 7, name: "Roman Reigns", pos: "Agresivo", rating: 94, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7IwikYwqaWv_eKnAasw-DL87jyvLh7subxMRp7Zyxew&s=10", stats: { fue: 96, res: 95, vel: 81, mic: 91, tec: 87, car: 96 } },
+      { id: 8, name: "CM Punk", pos: "Tecnico", rating: 93, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSshRt3XH18ctQ5gLKAqsqY8HRK2Ezhsh7BXx3iTH7P5w&s=10", stats: { fue: 82, res: 90, vel: 83, mic: 98, tec: 96, car: 97 } },
+      { id: 9, name: "Seth Rollins", pos: "Tecnico", rating: 93, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLp7u1LzcQvj9AV0Cwn-wHa-Evx0ID10lg6llJDrdHMQ&s=10", stats: { fue: 84, res: 91, vel: 89, mic: 90, tec: 94, car: 92 } },
+      { id: 10, name: "Randy Orton", pos: "Agresivo", rating: 90, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJRjMp0qFKP1Tn9cK_9mEOqZgQY_hbrDhsfoKSz5DqNQ&s=10", stats: { fue: 90, res: 89, vel: 80, mic: 88, tec: 93, car: 91 } },
+      { id: 11, name: "Cody Rhodes", pos: "Tecnico", rating: 91, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqcERySi9amMxf4ZnK80EU2tFJFOVRcaohTRGu2Np1zQ&s=10", stats: { fue: 86, res: 92, vel: 84, mic: 93, tec: 91, car: 95 } },
+      { id: 12, name: "Gunther", pos: "Dominante", rating: 89, type: "oro", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6q5okreiugrZa5qFzt5zqejNpMnNYkkegtJdXypYgmQ&s=10", stats: { fue: 95, res: 94, vel: 70, mic: 82, tec: 92, car: 88 } },
+      { id: 13, name: "Oba Femi", pos: "Mounstro", rating: 88, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQv8kdr3YlHv8anXK335ib5nS0v5cEoa_LXav53tGDh1A&s=10", stats: { fue: 97, res: 88, vel: 78, mic: 80, tec: 82, car: 85 } },
+      { id: 14, name: "Drew McIntyre", pos: "Agresivo", rating: 87, type: "oro", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTDBYr6T_i0VQXloOei2Z5guDloK6wOluGylR1OQu_7Q&s=10", stats: { fue: 92, res: 88, vel: 80, mic: 87, tec: 86, car: 89 } },
+      { id: 15, name: "LA Knight", pos: "Tecnico", rating: 85, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7yNUtKG_4vICViSkXeUHkmT62xY9vA_SHJW0Q0rhJuQ&s=10", stats: { fue: 83, res: 85, vel: 81, mic: 95, tec: 84, car: 96 } },
+      { id: 16, name: "Kevin Owens", pos: "Agresivo", rating: 87, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfKV8JyAp4pVXZ865cMBYk2VBrkvRB3BVG6Thfcyd6PQ&s=10", stats: { fue: 88, res: 90, vel: 76, mic: 92, tec: 89, car: 90 } },
+      { id: 17, name: "Sami Zayn", pos: "Tecnico", rating: 84, type: "oro", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTe-S9Mh-ryY8ZcF_EW2gDfzhMdrCOD08HBDOy6Ulmu2Q&s=10", stats: { fue: 79, res: 91, vel: 83, mic: 90, tec: 88, car: 92 } },
+      { id: 18, name: "Penta EL OM", pos: "Volador", rating: 86, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFykpT5_XK2ATsFJG9wz2P5h0JiANwAotnfjJ1Jad3_g&s=10", stats: { fue: 80, res: 84, vel: 90, mic: 82, tec: 88, car: 89 } },
+      { id: 19, name: "Finn Balor", pos: "Tecnico", rating: 85, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT63lqNSBUFqpItD28oY0SYJaBGKXhU9DE6hMq3rh6kg&s=10", stats: { fue: 78, res: 83, vel: 88, mic: 80, tec: 90, car: 86 } },
+      { id: 20, name: "Rey Mysterio", pos: "Volador", rating: 84, type: "oro", club: "RAW/AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTY8K0KXr2PCOGPH_BV1nEagkmRYjb7yTYjx7f6hRnCAA&s", stats: { fue: 68, res: 80, vel: 94, mic: 82, tec: 92, car: 90 } },
+      { id: 21, name: "Ricochet", pos: "Volador", rating: 83, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJSvsyYbXTToVBOCPXlv6cTu2At8UWTXZsR1E4Fd7lew&s=10", stats: { fue: 70, res: 82, vel: 96, mic: 75, tec: 89, car: 82 } },
+      { id: 22, name: "Shinsuke Nakamura", pos: "Tecnico", rating: 82, type: "oro", club: "SmackDown", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXwD-frWLBlzpn4wghjH8lkGqVbl676EBDeoCfpvdZ8g&s=10", stats: { fue: 77, res: 80, vel: 81, mic: 78, tec: 91, car: 87 } },
+      { id: 23, name: "Damian Priest", pos: "Dominante", rating: 82, type: "plata", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6StCB_5aE5UCyXESaLtmqE2X1ezPf8tziUUr5y_w7Xg&s=10", stats: { fue: 86, res: 84, vel: 75, mic: 80, tec: 82, car: 83 } },
+      { id: 24, name: "Baron Corbin", pos: "Agresivo", rating: 85, type: "oro", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKIWQ_IO1X_Z7TMDy2hruyCpsfubTRtw5Hh9bSMZeLiQ&s", stats: { fue: 88, res: 82, vel: 74, mic: 81, tec: 80, car: 79 } },
+      { id: 25, name: "Omos", pos: "Mounstro", rating: 80, type: "plata", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjZzIt3gZUF1XsbX0RLteI7iF6wOcBsP-UIMwmag64ug&s=10", stats: { fue: 96, res: 78, vel: 50, mic: 60, tec: 65, car: 70 } },
+      { id: 26, name: "Otis", pos: "Mounstro", rating: 79, type: "plata", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXDdQR3WIG_-Cd1wQgQFLpx3hnhi2BavsIb165Kac1Iw&s=10", stats: { fue: 91, res: 80, vel: 62, mic: 72, tec: 74, car: 84 } },
+      { id: 27, name: "Chad Gable", pos: "Tecnico", rating: 87, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx8MDtGlR59NOANbGV3bmnWzVXm_Z2kQzl71SSLxL9Ag&s", stats: { fue: 76, res: 82, vel: 82, mic: 79, tec: 91, car: 80 } },
+      { id: 28, name: "Akira Tozawa", pos: "Volador", rating: 76, type: "plata", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcWqvcgP70XeS2WeKGmXiEE9ZlNgEjhN-XNU0JVu4xcw&s", stats: { fue: 65, res: 74, vel: 88, mic: 70, tec: 82, car: 78 } },
+      { id: 29, name: "R-Truth", pos: "Tecnico", rating: 75, type: "plata", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyqhOQ5sCUPZljpMmp65bKFry9KBavNN1nFnUZw61GRA&s=10", stats: { fue: 72, res: 76, vel: 77, mic: 92, tec: 75, car: 95 } },
+      { id: 30, name: "Jinder Mahal", pos: "Dominante", rating: 74, type: "plata", club: "Agente Libre", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxPfJHAorDeP1h3oCXghEXvSwVlgysi8lbZmw9vIOmCg&s=10", stats: { fue: 82, res: 75, vel: 68, mic: 74, tec: 72, car: 73 } },
+      { id: 31, name: "MJF", pos: "Tecnico", rating: 91, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYyVc0mLKWJj-55YwxL5fEyv9hG1vvlJXX7WL4cluHDA&s=10", stats: { fue: 82, res: 89, vel: 80, mic: 99, tec: 93, car: 98 } },
+      { id: 32, name: "Jon Moxley", pos: "Agresivo", rating: 87, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpkC8JbZKH1_jy1LFiAgUESdNodHTEo_buUHCyp3Vflw&s=10", stats: { fue: 91, res: 95, vel: 78, mic: 92, tec: 85, car: 94 } },
+      { id: 33, name: "Kenny Omega", pos: "Tecnico", rating: 93, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRY9S4XNOyGvHlWkTG36qlWL_Lm_vhVwx_ZOZaNgcbB7A&s=10", stats: { fue: 85, res: 92, vel: 89, mic: 88, tec: 98, car: 95 } },
+      { id: 34, name: "Bryan Danielson", pos: "Tecnico", rating: 89, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD_NsbVvSH75odJ4z4noikOtiV3OU4qr1ErYMs9c9kuw&s", stats: { fue: 80, res: 94, vel: 84, mic: 90, tec: 99, car: 93 } },
+      { id: 35, name: "Swerve Strickland", pos: "Agresivo", rating: 91, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgOg8Kl7quD1WRpYwotvANAcsCcHQl5RbmNBObV_H5QA&s=10", stats: { fue: 84, res: 88, vel: 86, mic: 91, tec: 89, car: 92 } },
+      { id: 36, name: "Will Ospreay", pos: "Volador", rating: 93, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuacMG8-aL8CLPAB8RIMfw3ZniafNrMfo0Iei5eiJaDw&s", stats: { fue: 83, res: 91, vel: 98, mic: 85, tec: 96, car: 91 } },
+      { id: 37, name: "Adam Page", pos: "Agresivo", rating: 86, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSAWa9hgrmYsR1FACgTTkICfxu8DZLjFFKFx2OKIpJ6A&s=10", stats: { fue: 88, res: 89, vel: 82, mic: 86, tec: 87, car: 90 } },
+      { id: 38, name: "Darby Allin", pos: "Volador", rating: 86, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXKWgUUq0J_jlwRRJ9bApI39fL8A-VVnp4M1Dyc_R0uA&s=10", stats: { fue: 72, res: 96, vel: 92, mic: 80, tec: 82, car: 89 } },
+      { id: 39, name: "Claudio Castagnoli", pos: "Dominante", rating: 84, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvQOiUWmGkFRZcRO5Pe9OPJlYHZwmkSdtQ7pVcpIz97A&s=10", stats: { fue: 94, res: 90, vel: 79, mic: 78, tec: 93, car: 84 } },
+      { id: 40, name: "Chris Jericho", pos: "Tecnico", rating: 88, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKhSkplobzyBz2ttQisVmoeZuL2xIzy733GRdn98sdFA&s=10", stats: { fue: 80, res: 82, vel: 73, mic: 97, tec: 89, car: 96 } },
+      { id: 41, name: "Adam Cole", pos: "Tecnico", rating: 87, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwNeC-CwbwncTTkabnIni8nyPde6w3cTEO3HuSloCMMg&s=10", stats: { fue: 76, res: 84, vel: 83, mic: 92, tec: 90, car: 91 } },
+      { id: 42, name: "Malakai Black", pos: "Agresivo", rating: 87, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpA4g_3ywxWRyWJR1Ik044VlZFS8VlpzyvT3Bc3IUEjQ&s=10", stats: { fue: 85, res: 86, vel: 84, mic: 83, tec: 89, car: 88 } },
+      { id: 43, name: "Brodie Lee", pos: "Dominante", rating: 85, type: "leyenda", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7BMUL0wWvtqQjBgunrceqGOuL3RcwzmNAY5H0S1hlAQ&s=10", stats: { fue: 91, res: 85, vel: 74, mic: 81, tec: 82, car: 86 } },
+      { id: 44, name: "Sammy Guevara", pos: "Volador", rating: 83, type: "plata", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkBTq7wGZFDKF-Ukr-G483pkcMSEgHAqQe6zwlIuD5Rw&s", stats: { fue: 73, res: 81, vel: 93, mic: 79, tec: 85, car: 82 } },
+      { id: 45, name: "Jungle Boy", pos: "Volador", rating: 82, type: "plata", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC66PpiZkhOLyz85TH5fiF-O-q0Mx9cljPkLX1rkiABw&s=10", stats: { fue: 72, res: 82, vel: 90, mic: 75, tec: 84, car: 81 } },
+      { id: 46, name: "Wardlow", pos: "Mounstro", rating: 86, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHcJgJHV8bSMEdw3eOXjL6yIlAUE2S5LPk9-gpP-wgcg&s=10", stats: { fue: 96, res: 84, vel: 72, mic: 76, tec: 78, car: 85 } },
+      { id: 47, name: "PAC", pos: "Volador", rating: 86, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6EgVA7AR8b4M8ttKN0-h7ANh1W6FaZGwvQqg3hSqGgw&s=10", stats: { fue: 84, res: 86, vel: 94, mic: 78, tec: 91, car: 83 } },
+      { id: 48, name: "Orange Cassidy", pos: "Tecnico", rating: 85, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3r4ZHAq6tRvQrNg2QNlXmMfZMymtVJA-6jT2rl7AdxA&s=10", stats: { fue: 75, res: 86, vel: 85, mic: 80, tec: 87, car: 95 } },
+      { id: 49, name: "Ricky Starks", pos: "Tecnico", rating: 83, type: "plata", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgGb5qMf3mZ1D6pNi-L78inoHnXavnbmAjgji6uOjUDg&s=10", stats: { fue: 76, res: 80, vel: 82, mic: 88, tec: 82, car: 89 } },
+      { id: 50, name: "Hook", pos: "Agresivo", rating: 81, type: "plata", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCaLQpvKRa6irq2KSNh8KnfbXnS7zIY3ObqzE6nsYslA&s=10", stats: { fue: 80, res: 83, vel: 81, mic: 68, tec: 86, car: 87 } },
+      { id: 51, name: "Psycho Clown", pos: "Agresivo", rating: 88, type: "oro", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2j2gCVDfgZsGVHvLqiKZVPIa6-JDhgBlOAhA0xGwTMg&s=10", stats: { fue: 87, res: 90, vel: 81, mic: 85, tec: 83, car: 94 } },
+      { id: 52, name: "El Hijo del Vikingo", pos: "Volador", rating: 90, type: "oro", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYoMC7RCPs0mX7kNeoVJ0qkrTcrzL6vD2-mRmb5gs9kg&s=10", stats: { fue: 75, res: 86, vel: 99, mic: 78, tec: 94, car: 90 } },
+      { id: 53, name: "Texano Jr.", pos: "Dominante", rating: 82, type: "plata", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMOtAGWTMOFhcezk-uL-gvKkL04YARRR6Mbo5kP2eDug&s=10", stats: { fue: 86, res: 82, vel: 70, mic: 80, tec: 81, car: 82 } },
+      { id: 54, name: "Chessman", pos: "Agresivo", rating: 80, type: "plata", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLBJcjmqqVCm4UOcvusW9_d_5680HxQME0YG23RSQLwg&s=10", stats: { fue: 84, res: 81, vel: 72, mic: 82, tec: 78, car: 80 } },
+      { id: 55, name: "Pagano", pos: "Agresivo", rating: 84, type: "oro", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqAmXOnIFA6o3plzozAm7uDuTpBU8ntioV5JooWVKfSw&s=10", stats: { fue: 83, res: 92, vel: 76, mic: 84, tec: 75, car: 91 } },
+      { id: 56, name: "Laredo Kid", pos: "Volador", rating: 84, type: "oro", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjxmHky6NGGkGeg805rtYjTUk8oL3gBWKcXqtivI5Q1Q&s=10", stats: { fue: 74, res: 82, vel: 92, mic: 75, tec: 88, car: 83 } },
+      { id: 57, name: "Averno", pos: "Tecnico", rating: 86, type: "leyenda", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8nHB0TGee_QjyWkdpM3U8nMqXkAKqNyeXHawf9Q_DFQ&s=10", stats: { fue: 80, res: 81, vel: 75, mic: 81, tec: 87, car: 82 } },
+      { id: 58, name: "Cibernético", pos: "Dominante", rating: 85, type: "leyenda", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTa8QrToLKeKdEsyaG-9WtuiIlsYSEpO9XUiPvl1xBVQ&s=10", stats: { fue: 88, res: 84, vel: 68, mic: 90, tec: 77, car: 89 } },
+      { id: 59, name: "L.A Park", pos: "Dominante", rating: 87, type: "leyenda", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_3t6huA-kOzGkK_kun-DTMewBdrnpJbkA2AONUhRx5g&s=10", stats: { fue: 82, res: 88, vel: 80, mic: 89, tec: 80, car: 99 } },
+      { id: 60, name: "Octagón Jr.", pos: "Volador", rating: 81, type: "plata", club: "AAA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRN1TiEKXWtJOHah-QLNRbPjcwutl2GgMX7Dq0U0fVZDQ&s=10", stats: { fue: 71, res: 80, vel: 91, mic: 72, tec: 85, car: 80 } },
+      { id: 61, name: "Trick Williams", pos: "Agresivo", rating: 84, type: "oro", club: "Smack Down", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNj3WewGmLJNlldHBQe8VqtJYahxpbMo7MLvIdJ3ap9w&s", stats: { fue: 85, res: 85, vel: 84, mic: 92, tec: 81, car: 95 } },
+      { id: 62, name: "Ethan Page", pos: "Tecnico", rating: 84, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2RdWE2LgunyEfHacs3HkQiQBoNgp_bwNXM5wmQT1yEQ&s", stats: { fue: 82, res: 83, vel: 78, mic: 89, tec: 85, car: 87 } },
+      { id: 63, name: "Tony D'Angelo", pos: "Dominante", rating: 83, type: "plata", club: "NXT", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPwM3byfBK0CmFGFb-1kPO7gtQaBnGGAWI4XNzVQAV4Q&s", stats: { fue: 86, res: 84, vel: 72, mic: 88, tec: 81, car: 88 } },
+      { id: 64, name: "Nathan Frazer", pos: "Volador", rating: 78, type: "plata", club: "NXT", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3lrhTgCmuDbaEwjby7pON6l52QhnuX5Ee4mp5uozOUQ&s", stats: { fue: 70, res: 81, vel: 96, mic: 74, tec: 88, car: 81 } },
+      { id: 65, name: "Axiom", pos: "Volador", rating: 79, type: "plata", club: "NXT", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpXdojUgNBuFe_Hahy6KXfYnTIMnbxMyZK3b_XOdEVvA&s=10", stats: { fue: 71, res: 82, vel: 95, mic: 73, tec: 92, car: 83 } },
+      { id: 66, name: "Kane 97'", pos: "Mounstro", rating: 92, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLq5_8iid-v8bVwa52hqTwwHuAhQ3gXj1p3NF66KO6qA&s=10", stats: { fue: 99, res: 97, vel: 72, mic: 82, tec: 91, car: 99 } },
+      { id: 67, name: "Kane 01'", pos: "Mounstro", rating: 97, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSX2riEDbFXu9P1yxFJ_OA7Ze4VW_mny2ps3VbVOqtJYg&s=10", stats: { fue: 99, res: 98, vel: 77, mic: 87, tec: 91, car: 99 } },
+      { id: 68, name: "Kane", pos: "Mounstro", rating: 90, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaJ7ThtyeBz6wpDhZdOXitZpoSHGf-ezTX9d3k_aH00w&s=10", stats: { fue: 94, res: 85, vel: 70, mic: 89, tec: 85, car: 93 } },
+      { id: 69, name: "Triple H", pos: "Agresivo", rating: 96, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTygpeF6UdiwYz7_jovBE7TZiW2YO5DGUYAMm1dfEyiew&s=10", stats: { fue: 94, res: 94, vel: 87, mic: 93, tec: 95, car: 99 } },
+      { id: 70, name: "Shawn Michaels 05'", pos: "Tecnico", rating: 94, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1gZdyjbLE-f0rW3is-aGHh5qcWu12SWzsr_ow1ZGeCg&s=10", stats: { fue: 83, res: 97, vel: 92, mic: 99, tec: 99, car: 99 } },
+      { id: 71, name: "Shawn Michaels 97'", pos: "Tecnico", rating: 98, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1tsvdpEGzIFdD5d_83GV22AurOfAFdG04psPUdZjfVQ&s=10", stats: { fue: 82, res: 99, vel: 97, mic: 99, tec: 99, car: 99 } },
+      { id: 72, name: "Undertaker 03'", pos: "Dominante", rating: 95, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmp05zod9sIcIvwAo-sgmKylPrBvrXVBibQ5TCAyAFaw&s=10", stats: { fue: 98, res: 99, vel: 75, mic: 97, tec: 92, car: 99 } },   
+      { id: 73, name: "Undertaker 90'", pos: "Dominante", rating: 85, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMeuQraPDX7lOTG3z5xbxIiuKttGJGJMGk_BwiV--Eow&s=10", stats: { fue: 87, res: 91, vel: 89, mic: 83, tec: 82, car: 84 } },   
+      { id: 74, name: "Hulk Hogan", pos: "Agresivo", rating: 95, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8s8DV9JdtH7BtltY0UmVwhbXLcYOxmbGbORe9v1WgxA&s=10", stats: { fue: 98, res: 97, vel: 85, mic: 83, tec: 79, car: 99 } }, 
+      { id: 75, name: "Hulk 'Hollywood' Hogan", pos: "Agresivo", rating: 93, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIJ_-zjmB6QODu65juRA7-AN6xEmCCxzr5Fg_6NXmpDA&s=10", stats: { fue: 98, res: 95, vel: 83, mic: 90, tec: 83, car: 99 } },  
+      { id: 76, name: "Bret Hart", pos: "tecnica", rating: 96, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWQtv2CtWRxenaAFsWC7PXgTUCiHEUsbNATavnYNi3mA&s=10", stats: { fue: 94, res: 96, vel: 96, mic: 93, tec: 99, car: 99 } }, 
+      { id: 77, name: "Batista 05'", pos: "Agresivo", rating: 94, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMtBhLR4SOB053Elr--DE1NGRbXFBjtmYPur4HHamL0w&s=10", stats: { fue: 97, res: 92, vel: 79, mic: 82, tec: 83, car: 93 } }, 
+      { id: 78, name: "Kurt Angle", pos: "Tecnico", rating: 96, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgfFlfID7bd53DfKVbfW1mKVhhq1hrIC0w6poVFDgM6Q&s=10", stats: { fue: 92, res: 95, vel: 89, mic: 90, tec: 99, car: 97 } },  
+      { id: 79, name: "Goldberg", pos: "Agresivo", rating: 92, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWv-1LYbnR9HPGi7G1pt34-edoE5T_18Xw4ARFVZG1nw&s=10", stats: { fue: 99, res: 95, vel: 84, mic: 80, tec: 79, car: 91 } },  
+      { id: 80, name: "Chris Benoit", pos: "Tecnico", rating: 97, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStV7r74qjju3HvsiiIKGz2XOUFmO5QAzHGxInxXZAZ3A&s=10", stats: { fue: 91, res: 93, vel: 85, mic: 85, tec: 99, car: 95 } }, 
+      { id: 81, name: "Brock Lesnar 03'", pos: "Agresivo", rating: 94, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5XtSNJ4wmlr4U6m60nopJN_5dYaq8UtIUEtZ-Qox1pg&s=10", stats: { fue: 99, res: 98, vel: 81, mic: 82, tec: 84, car: 89 } }, 
+      { id: 82, name: "John cena 07'", pos: "Tecnico", rating: 94, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSc1Sjz0_Xq68qgImU_c1nI3WP7vnuXlOvnzGZ2tvcs2g&s=10", stats: { fue: 95, res: 96, vel: 84, mic: 96, tec: 87, car: 99 } }, 
+      { id: 83, name: "Sting", pos: "Tecnico", rating: 90, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXiTToM4qoNJYu3L0H41v4dSS01seIDT5mpefM7cPZSg&s=10", stats: { fue: 85, res: 83, vel: 82, mic: 84, tec: 90, car: 98 } }, 
+      { id: 84, name: "The Fiend", pos: "Dominante", rating: 91, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ33HvLeHycw6b46gV2cLndWPfiY1QtUEQVwxepke0aQw&s=10", stats: { fue: 89, res: 90, vel: 81, mic: 90, tec: 82, car: 99 } }, 
+      { id: 85, name: "the Rock 01'", pos: "Dominante", rating: 99, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScbUyTVX9fKNQDF8v_3JpbtGfA-Sr33kRMwpaaMOhhUA&s=10", stats: { fue: 92, res: 95, vel: 93, mic: 99, tec: 99, car: 99 } }, 
+      { id: 86, name: "Brock Lesnar 13'", pos: "Agresivo", rating: 93, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-5Jv2fLKjg3sudhRowIkpneJ9cQye4hZY15GhD3uv7A&s=10", stats: { fue: 95, res: 97, vel: 82, mic: 83, tec: 82, car: 91 } },  
+      { id: 87, name: "John Cena 13'", pos: "Dominante", rating: 93, type: "leyenda", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQrFwHCUzJYK7t7QuqN3MLTYB9xATGBPhUiZqqFg_yXQ&s=10", stats: { fue: 94, res: 97, vel: 85, mic: 92, tec: 86, car: 99 } }, 
+      { id: 88, name: "Randy Orton 06'", pos: "Agresivo", rating: 90, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIrpl2a_w4Iyl5mzHMVgUGvT_g93-TBJoGKC-sXCMUvg&s=10", stats: { fue: 85, res: 91, vel: 85, mic: 83, tec: 84, car: 91 } },  
+      { id: 89, name: "Randy Orton 09'", pos: "Agresivo", rating: 95, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQl7mnvWqNwU-c0Cn6knZM81ux9Otb1nhR2M5nq1YUXhQ&s=10", stats: { fue: 88, res: 96, vel: 85, mic: 92, tec: 87, car: 99 } }, 
+      { id: 90, name: "Adam Copeland", pos: "Agresivo", rating: 84, type: "oro", club: "AEW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-i6uMWI66dtXtCN_EpIKbbKRchTBGSui55C5rQD-PxQ&s=10", stats: { fue: 79, res: 83, vel: 79, mic: 78, tec: 83, car: 93 } },
+      { id: 91, name: "Edge 08'", pos: "Agresivo", rating: 94, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStJcb9XGaHuN37Yg5eFU7M2NNNEq1Ox36XAVTPlM1wuA&s=10", stats: { fue: 85, res: 91, vel: 85, mic: 86, tec: 84, car: 97 } },        
+      { id: 92, name: "Chris Jericho 99'", pos: "Tecnico", rating: 94, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC9se8MWuODPWwG3iNzbJYgem6rtG-3eJIDwxSxI1BZw&s=10", stats: { fue: 83, res: 91, vel: 85, mic: 89, tec: 92, car: 94 } },  
+      { id: 93, name: "Chris Jericho 08'", pos: "Tecnico", rating: 93, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4HKax_TLSRc4TFhm4zIuqgRQxIzrFV5naiqR2AIP8Qw&s=10", stats: { fue: 84, res: 90, vel: 82, mic: 94, tec: 91, car: 96 } },
+      { id: 94, name: "Rey Mysterio 06'", pos: "Volador", rating: 93, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdHVc6kUlyGQ53IjTvqqn-vyH7RrkrVgi7b2aZ1Q_wYQ&s=10", stats: { fue: 79, res: 94, vel: 87, mic: 84, tec: 91, car: 96 } },       
+      { id: 95, name: "CM Punk 11'", pos: "Tecnico", rating: 94, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe0kiCyxe2uLk1lrGw-cQjdlVXzH7cxY1YhHynpNqSmw&s=10", stats: { fue: 82, res: 90, vel: 87, mic: 99, tec: 91, car: 99 } },
+      { id: 96, name: "Roman Reings 13'", pos: "Agresivo", rating: 84, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_TgX-0gEMKRqiJ5JEn-FYcVUsKmxTZloJiZjF1Vy9lw&s=10", stats: { fue: 86, res: 85, vel: 82, mic: 83, tec: 82, car: 81 } },       
+      { id: 97, name: "Seth Rollins 13'", pos: "Tecnico", rating: 83, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStYm-8gXzni3Ww_n7hmkL2vCzAPc1YM58Xhac5B8CHgQ&s=10", stats: { fue: 78, res: 80, vel: 86, mic: 83, tec: 85, car: 85 } },  
+      { id: 98, name: "Dean Ambrose 13'", pos: "Dominante", rating: 84, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSczya5mrRdHmEJQAEX8xKBKW9cPo0MzipFILHRjm3teg&s=10", stats: { fue: 83, res: 82, vel: 79, mic: 84, tec: 81, car: 84 } },
+      { id: 99, name: "Roman Reings 22'", pos: "Agresivo", rating: 98, type: "retro", club: "Legends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6NmOMlyFbLGTIsCwTaKpVDqf0pmSUTL5M73bWS6by8Q&s=10", stats: { fue: 93, res: 92, vel: 84, mic: 87, tec: 81, car: 99 } },
+      { id: 100, name: "Jacob Fatu", pos: "Agresivo", rating: 85, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_EdvV8CeGyPs4w8OWhKUU_OE-bzCXv_ec5O7RpWc1eQ&s=10", stats: { fue: 84, res: 85, vel: 81, mic: 83, tec: 81, car: 82 } }, 
+      { id: 101, name: "Bron Breakker", pos: "Agresivo", rating: 86, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7bDPRVWMts3dntt89_FsUwqH2-1wBLfaCPn6z-JHKdg&s=10", stats: { fue: 86, res: 85, vel: 87, mic: 83, tec: 84, car: 86 } }, 
+      { id: 102, name: "Big Bronson Reed", pos: "Mounstro", rating: 83, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQloHSUEGoQPRVvJCSCovt7uoCN-9RdBx-QCzMTktqoig&s", stats: { fue: 86, res: 85, vel: 77, mic: 79, tec: 77, car: 86 } },       
+      { id: 103, name: "Jimmy Uso", pos: "Volador", rating: 81, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoiH-gBjaTjMZkBTcIZkfmMVEmfaKrRy1-RzWmvhHX3w&s=10", stats: { fue: 77, res: 79, vel: 76, mic: 79, tec: 77, car: 79 } }, 
+      { id: 104, name: "Jey Uso", pos: "Volador", rating: 82, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_HioK6N2jJV1M0znNDx_F1lie5o5kIf0tpZRUpbvvUA&s=10", stats: { fue: 78, res: 81, vel: 82, mic: 79, tec: 77, car: 90 } }, 
+      { id: 105, name: "Zilla Fatu", pos: "Agresivo", rating: 80, type: "plata", club: "NXT", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8YSB_8fYLTVbJCOTLVXv2sY1I-mFv03d49tDQvIFW_Q&s=10", stats: { fue: 84, res: 81, vel: 84, mic: 79, tec: 80, car: 81 } },   
+      { id: 106, name: "Umaga", pos: "Agresivo", rating: 89, type: "leyenda", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoDPGO1Q_Ny9n5YIoFL6cueVywR44TrnlNcWmCFDFO1w&s=10", stats: { fue: 94, res: 84, vel: 80, mic: 58, tec: 84, car: 86 } },   
+      { id: 107, name: "JBL", pos: "Agresivo", rating: 87, type: "leyenda", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZ7qcDLer1rEI3o_JFdjoWJeotszqGG9bOGCAGGYxPvA&s=10", stats: { fue: 87, res: 83, vel: 80, mic: 86, tec: 84, car: 89 } },   
+      { id: 108, name: "Yokozuna", pos: "Mounstro", rating: 86, type: "leyenda", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiraGzqcF8x0hOfZpgev5lqeDjdIh6qxeADeCiFkw47w&s=10", stats: { fue: 95, res: 85, vel: 74, mic: 69, tec: 70, car: 81 } },   
+      { id: 109, name: "Finn 'demon' Balor 16'", pos: "Tecnico", rating: 92, type: "retro", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTteY-eo_cevzLKUGLTF0axq44uzYc6zDv_0jdgOeJGEA&s=10", stats: { fue: 85, res: 86, vel: 90, mic: 89, tec: 90, car: 96 } },
+      { id: 110, name: "Daniel Bryan 14'", pos: "Tecnico", rating: 94, type: "leyenda", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT336VI2pbsgryo3d6lfGfE16HaZFnJWcmQOr0JyjuZGw&s", stats: { fue: 76, res: 93, vel: 86, mic: 86, tec: 96, car: 99 } }, 
+      { id: 111, name: "Randy Savage", pos: "Agresivo", rating: 92, type: "leyenda", club: "leyend", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMOd5bKZhcCAx28ABKzPA9YWJ4n4_fHRCpgKoeUVsjpg&s=10", stats: { fue: 90, res: 89, vel: 82, mic: 84, tec: 81, car: 92 } },  
+      { id: 112, name: "Jeff Hardy", pos: "Volador", rating: 84, type: "oro", club: "TNA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR28YgBTo0qfCMcblGJ2uiH_2ZTSVKI9k78YuiOQ2atLw&s=10", stats: { fue: 78, res: 84, vel: 82, mic: 82, tec: 83, car: 94 } }, 
+      { id: 113, name: "Jeff Hardy 09'", pos: "Volador", rating: 92, type: "retro", club: "Leyends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRySAfbK9E6kxLrZUE1m3R_rStQF1GhQw7BRRm4F_3RRw&s=10", stats: { fue: 82, res: 91, vel: 92, mic: 84, tec: 85, car: 99 } },     
+      { id: 114, name: "Matt Hardy", pos: "Volador", rating: 80, type: "plata", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbozOzxsPpnzC09aIRNgaf0ca9cEkNsXHhWOoXqSSgrg&s=10", stats: { fue: 76, res: 81, vel: 77, mic: 79, tec: 77, car: 84 } }, 
+      { id: 115, name: "Matt hardy 05'", pos: "Volador", rating: 89, type: "retro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSfUOsOBm1iCeK6Q18_jscfAZ2cyuonDFPPAaACM2njQ&s=10", stats: { fue: 84, res: 86, vel: 82, mic: 83, tec: 84, car: 86 } },     
+      { id: 116, name: "Bubba Ray Dudley", pos: "Agresivo", rating: 89, type: "leyenda", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_zM84hH5LQxKRqspGl_vcHT4zTpvrZ2KPU0WV-rb0gg&s=10", stats: { fue: 87, res: 86, vel: 75, mic: 85, tec: 83, car: 83 } },     
+      { id: 117, name: "D-Von Dudley", pos: "Dominante", rating: 88, type: "leyenda", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgU_4Nc3gm-c98phJHR7ZII12JW37Q8_IX1Gsg163YCg&s=10", stats: { fue: 85, res: 84, vel: 83, mic: 80, tec: 82, car: 83 } },     
+      { id: 118, name: "Big Show", pos: "Mounstro", rating: 90, type: "leyenda", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh6wbfptRLxzLR28NtQKk-LACVqlNwBl_c0tx7jcWHXw&s", stats: { fue: 97, res: 87, vel: 70, mic: 80, tec: 84, car: 91 } },   
+      { id: 119, name: "Sheamus", pos: "Dominante", rating: 82, type: "oro", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFpSfBBO8AkA9wK0qiA0conjNFNduGxJNzWpxr2N4jng&s", stats: { fue: 87, res: 81, vel: 70, mic: 82, tec: 80, car: 83 } }, 
+      { id: 120, name: "Sheamus 09'", pos: "Dominante", rating: 90, type: "retro", club: "Leyends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThy279wpzCgggYVk0P0wgQahl5MeKt7HxBJVtKFTWf4Q&s=10", stats: { fue: 86, res: 88, vel: 82, mic: 81, tec: 88, car: 89 } },
+      { id: 121, name: "Kofi Kingston 08'", pos: "Tecnico", rating: 87, type: "retro", club: "Leyends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIoPuIgJbhX0dsn4dg8SsF6u8PDDKbOJEg2OazStJGiQ&s=10", stats: { fue: 84, res: 87, vel: 89, mic: 85, tec: 88, car: 89 } },  
+      { id: 122, name: "Kofi Kingston 19'", pos: "Tecnico", rating: 89, type: "retro", club: "Leyends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMleZWwRMi9m4rKqGpPv6_D9ul_oPKdPScX3hpSt0eIg&s=10", stats: { fue: 84, res: 87, vel: 88, mic: 87, tec: 88, car: 92 } }, 
+      { id: 123, name: "Kofi Kingston", pos: "Tecnico", rating: 84, type: "oro", club: "Leyends", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKpY9xTUT1PHW_oiCdga1wlwWMq2xcyT_VnC--UyJZpQ&s=10", stats: { fue: 82, res: 84, vel: 83, mic: 88, tec: 84, car: 85 } },
+    { id: 124, name: "Oba Femi", pos: "Mounstro", rating: 96, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEDr0jzi1dZ1R1hwicSEWwvsW8w6YLDvaedkYx6lygQA&s=10", stats: { fue: 99, res: 99, vel: 76, mic: 80, tec: 81, car: 87 } },  
+ { id: 125, name: "Brock Lesnar", pos: "Mounstro", rating: 90, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYqY3awFrS_ClVYDcl3yej9qy5hROYBPcURG-sn2sUaA&s=10", stats: { fue: 97, res: 91, vel: 75, mic: 87, tec: 85, car: 85 } },
+ { id: 125, name: "Chelsea Green", pos: "Tecnico", rating: 90, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZ5Yi2WbM2vBkJlN9CE9uBTj6TDJzRBg28UV2KNOhfRg&s", stats: { fue: 83, res: 91, vel: 85, mic: 87, tec: 85, car: 90 } },
+ { id: 125, name: "Gunther", pos: "dominante", rating: 90, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFNBYoql2lmJ2QfT3X_Ozfy9X_UjTNORohKQsiPZ-r7Q&s=10", stats: { fue: 91, res: 91, vel: 82, mic: 83, tec: 83, car: 83 } },
+ { id: 125, name: "Penta", pos: "Volador", rating: 90, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYJMmT5Bu1DO8D-WwaqwWOCWhkEIkIW-L-8Uy46EvH1A&s=10", stats: { fue: 86, res: 90, vel: 90, mic: 83, tec: 86, car: 90 } },
+ { id: 125, name: "Chad Gable", pos: "tecnico", rating: 91, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRROhAM6DLemSLLDvrUlkZHq9AUCyi8EK0kG7ItiBRyyw&s=10", stats: { fue: 89, res: 96, vel: 85, mic: 85, tec: 99, car: 85 } },
+ { id: 125, name: "Seth 'Feakin' Rollins", pos: "Tecnico", rating: 93, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfh9fxZuFyZ7OhLcuXSU6cmOb_sUvpJ8py9c7M0tjwng&s=10", stats: { fue: 86, res: 97, vel: 86, mic: 95, tec: 89, car: 90 } },
+ { id: 125, name: "Roman Reings", pos: "Agesivo", rating: 96, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvrq5KBdoOhyLNG8j1Qu0if34ygR60urtqN8pf_f75SQ&s=10", stats: { fue: 96, res: 96, vel: 87, mic: 87, tec: 84, car: 97 } },
+ { id: 125, name: "Cody Rhodes", pos: "Tecnico", rating: 92, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTjPnneOxaC8gLAt4KgwJMKwRZszfLg9n2D73EEE_gLg&s=10", stats: { fue: 86, res: 95, vel: 86, mic: 87, tec: 85, car: 90 } },
+{ id: 125, name: "CM Punk", pos: "Tecnico", rating: 94, type: "summerslam26", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpGIOWlvyYIgHC6Ugxfm-vA7XwupmdJIqzDizKkQKDfw&s", stats: { fue: 84, res: 92, vel: 83, mic: 97, tec: 84, car: 92 } },
+{ id: 125, name: "CM Punk", pos: "Tecnico", rating: 93, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAs7LQv932z-gPbx3b9Rv0EKKTMhM5F_XhkIN1FKqGpg&s=10", stats:  { fue: 83, res: 95, vel: 82, mic: 98, tec: 84, car: 92 } },
+{ id: 125, name: "Gunther", pos: "Dominante", rating: 94, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLs9ccP8yimw5KOJufQ5qjtqQ5qEMz7yg8dc92AcnmOZuE_EDIi7iPh_1P&s=10", stats: { fue: 94, res: 94, vel: 82, mic: 86, tec: 85, car: 84 } },
+{ id: 125, name: "John Cena", pos: "Agresivo", rating: 96, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNLtte344WGvA7evKHlP3kteKpPJPdU07D7cxfF85kEQ&s=10", stats: { fue: 94, res: 96, vel: 82, mic: 95, tec: 88, car: 99 } },
+{ id: 125, name: "Cody Rhodes", pos: "Tecnico", rating: 94, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSW2Fxl2L4yoTyiDJg99YyPI1cZTKR7JGaw6OtX6AKySA&s=10", stats: { fue: 87, res: 94, vel: 86, mic: 86, tec: 90, car: 97 } },
+{ id: 125, name: "Roman Reigns", pos: "Dominante", rating: 90, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMQMmlZ_7woYo21oqqzw3ZRNg6YiRapbGGw21_RTxbsg&s=10", stats: { fue: 92, res: 88, vel: 85, mic: 87, tec: 85, car: 94 } },
+{ id: 125, name: "Bron Breakker", pos: "Agresivo", rating: 90, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRptcO5qcNpDKRbDdEcaHrfkNhgJB3xMEsmxLKi6PSv9w&s=10", stats: { fue: 94, res: 92, vel: 92, mic: 82, tec: 84, car: 86 } },
+{ id: 125, name: "Seth ´Feakin' Rollins", pos: "Tecnico", rating: 95, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNCs9OtFYXjvmZlF2qPQgYaQCqyonrUswwZbrZ6BmW5g&s=10", stats: { fue: 89, res: 92, vel: 87, mic: 91, tec: 94, car: 96 } },
+{ id: 125, name: "Iyo Sky", pos: "Tecnico", rating: 90, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT4-iz9mgJtgGounefBZGCvid_PcWB3-IOKFKZCggB_A&s=10", stats: { fue: 85, res: 92, vel: 93, mic: 82, tec: 93, car: 96 } },
+{ id: 125, name: "Rhea Ripley", pos: "Agresivo", rating: 92, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpp8oY9A5hSv3dnHnz-HfrgXXhX92MBH51KRvBedzPQQ&s=10", stats: { fue: 94, res: 92, vel: 88, mic: 84, tec: 87, car: 95 } },
+{ id: 125, name: "Naomi", pos: "Dominante", rating: 90, type: "summerslam25", club: "RAW", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFe-msTvEuRzDZCOzznvqm7nSrowU3OYwie3Birpj7Fw&s=10", stats: { fue: 84, res: 92, vel: 83, mic: 84, tec: 84, car: 86 } },
+    ];
+
+    // ALMACENAMIENTO DE FONDOS PERSONALIZADOS POR CALIDAD
+    let qualityBgs = JSON.parse(localStorage.getItem('wwe_quality_bgs')) || {};
+    let unlockedCardIds = JSON.parse(localStorage.getItem('wwe_unlocked_cards')) || [1, 7, 18, 124, 127];
+    let userCoins = parseInt(localStorage.getItem('wwe_coins')) || 500;
+    let draftRoster = new Array(6).fill(null);
+    let activeEditingQuality = null;
+
+    function updateCoinsDisplay() {
+      document.getElementById('user-coins').textContent = userCoins;
+      localStorage.setItem('wwe_coins', userCoins);
+    }
+
+    function getRandomCardByProbability(packType = 'standard') {
+      let weightedList = [];
+
+      database.forEach(card => {
+        let weight = Math.pow(101 - card.rating, 2);
+
+        if (packType === 'gold_plus' && card.rating >= 85) {
+          weight *= 5;
+        } else if (packType === 'legend' && (card.type === 'leyenda' || card.type === 'retro')) {
+          weight *= 8;
+        } else if (packType === 'summerslam' && (card.type === 'summerslam25' || card.type === 'summerslam26')) {
+          weight *= 10;
+        } else if (packType === 'wrestlemania' && (card.type === 'wrestlemania41' || card.type === 'wrestlemania42')) {
+          weight *= 10;
+        } else if (packType === 'regresos' && card.type === 'regresos') {
+          weight *= 12;
+        }
+
+        for (let i = 0; i < Math.max(1, Math.floor(weight / 10)); i++) {
+          weightedList.push(card);
+        }
+      });
+
+      return weightedList[Math.floor(Math.random() * weightedList.length)];
+    }
+
+    function createCardElement(card, isLocked = false, hideStats = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `fut-card-wrapper ${isLocked ? 'locked' : ''}`;
+      
+      const qualityBg = qualityBgs[card.type] || '';
+      const backgroundStyle = qualityBg ? `background-image: url('${qualityBg}');` : '';
+
+      wrapper.innerHTML = `
+        <div class="fut-card ${card.type}" style="${backgroundStyle}">
+          ${qualityBg ? '<div class="card-overlay"></div>' : ''}
+          <div class="card-badge">
+            <span class="card-rating">${hideStats ? '?' : card.rating}</span>
+            <span class="card-pos">${card.pos.substring(0,3)}</span>
+          </div>
+          <div class="card-face">
+            <img src="${card.img}" onerror="this.src='${fallbackSvg}'" alt="${card.name}">
+          </div>
+          <div class="card-name">${card.name}</div>
+          <div class="card-divider"></div>
+          <div class="card-stats">
+            <div class="stat-item"><span>FUE</span><span class="stat-value">${hideStats ? '?' : card.stats.fue}</span></div>
+            <div class="stat-item"><span>RES</span><span class="stat-value">${hideStats ? '?' : card.stats.res}</span></div>
+            <div class="stat-item"><span>VEL</span><span class="stat-value">${hideStats ? '?' : card.stats.vel}</span></div>
+            <div class="stat-item"><span>MIC</span><span class="stat-value">${hideStats ? '?' : card.stats.mic}</span></div>
+            <div class="stat-item"><span>TEC</span><span class="stat-value">${hideStats ? '?' : card.stats.tec}</span></div>
+            <div class="stat-item"><span>CAR</span><span class="stat-value">${hideStats ? '?' : card.stats.car}</span></div>
+          </div>
+        </div>
+      `;
+      return wrapper;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.game-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (tabId === 'collection-mode') renderCollection();
+      if (tabId === 'draft-mode') renderDraftPitch();
+    }
+
+    function openPack(packType = 'standard') {
+      const resultsContainer = document.getElementById('pack-results');
+      resultsContainer.innerHTML = '';
+      
+      for (let i = 0; i < 3; i++) {
+        const card = getRandomCardByProbability(packType);
+        if (!unlockedCardIds.includes(card.id)) {
+          unlockedCardIds.push(card.id);
+        }
+        resultsContainer.appendChild(createCardElement(card, false));
+      }
+      
+      localStorage.setItem('wwe_unlocked_cards', JSON.stringify(unlockedCardIds));
+      renderCollection();
+    }
+
+    function buyPack(packType, cost) {
+      if (userCoins < cost) {
+        alert('No tienes suficientes monedas');
+        return;
+      }
+      userCoins -= cost;
+      updateCoinsDisplay();
+      switchTab('pack-opener');
+      openPack(packType);
+    }
+
+    function renderCollection() {
+      const container = document.getElementById('collection-container');
+      const info = document.getElementById('collection-info');
+      const filterType = document.getElementById('filter-type').value;
+      const sortBy = document.getElementById('sort-by').value;
+
+      container.innerHTML = '';
+      info.textContent = `Desbloqueadas: ${unlockedCardIds.length} / ${database.length}`;
+
+      let cardsToDisplay = [...database];
+
+      if (filterType !== 'all') {
+        cardsToDisplay = cardsToDisplay.filter(card => card.type === filterType);
+      }
+
+      cardsToDisplay.sort((a, b) => {
+        if (sortBy === 'rating_desc') return b.rating - a.rating;
+        if (sortBy === 'rating_asc') return a.rating - b.rating;
+        if (sortBy.startsWith('stat_')) {
+          const statKey = sortBy.replace('stat_', '');
+          return b.stats[statKey] - a.stats[statKey];
+        }
+        return 0;
+      });
+
+      cardsToDisplay.forEach(card => {
+        const isUnlocked = unlockedCardIds.includes(card.id);
+        const cardEl = createCardElement(card, !isUnlocked);
+        
+        if (isUnlocked) {
+          cardEl.onclick = () => openBgModal(card.type);
+        }
+        
+        container.appendChild(cardEl);
+      });
+    }
+
+    /* MODAL Y CAMBIO DE FONDO POR TIPO/CALIDAD */
+    function openBgModal(cardType) {
+      activeEditingQuality = cardType;
+      document.getElementById('target-quality-name').textContent = cardType.toUpperCase();
+      document.getElementById('bg-url-input').value = qualityBgs[cardType] || '';
+      document.getElementById('bg-modal').style.display = 'flex';
+    }
+
+    function closeBgModal() {
+      document.getElementById('bg-modal').style.display = 'none';
+      activeEditingQuality = null;
+    }
+
+    function saveQualityBg() {
+      if (!activeEditingQuality) return;
+      const url = document.getElementById('bg-url-input').value.trim();
+      
+      qualityBgs[activeEditingQuality] = url;
+      localStorage.setItem('wwe_quality_bgs', JSON.stringify(qualityBgs));
+      
+      closeBgModal();
+      renderCollection();
+    }
+
+    function removeQualityBg() {
+      if (!activeEditingQuality) return;
+      
+      delete qualityBgs[activeEditingQuality];
+      localStorage.setItem('wwe_quality_bgs', JSON.stringify(qualityBgs));
+      
+      closeBgModal();
+      renderCollection();
+    }
+
+    function renderDraftPitch() {
+      const container = document.getElementById('pitch-container');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 6; i++) {
+        const slot = document.createElement('div');
+        if (draftRoster[i]) {
+          slot.appendChild(createCardElement(draftRoster[i], false));
+        } else {
+          slot.className = 'fut-card-wrapper empty';
+          slot.innerHTML = `<div class="fut-card"><span>+ Elegir</span></div>`;
+          slot.onclick = () => openDraftModal(i);
+        }
+        container.appendChild(slot);
+      }
+    }
+
+    function openDraftModal(slotIndex) {
+      const modal = document.getElementById('draft-modal');
+      const optionsContainer = document.getElementById('draft-options');
+      optionsContainer.innerHTML = '';
+
+      for (let i = 0; i < 3; i++) {
+        const card = getRandomCardByProbability('standard');
+        const cardEl = createCardElement(card, false);
+        cardEl.onclick = () => {
+          draftRoster[slotIndex] = card;
+          modal.style.display = 'none';
+          renderDraftPitch();
+        };
+        optionsContainer.appendChild(cardEl);
+      }
+
+      modal.style.display = 'flex';
+    }
+
+    function showBanner(bannerId, message, isWin) {
+      const banner = document.getElementById(bannerId);
+      banner.textContent = message;
+      banner.className = `result-banner ${isWin ? 'win' : 'lose'}`;
+      banner.style.display = 'block';
+    }
+
+    // BATALLA FATAL
+    function startFatalBattle() {
+      if (draftRoster.includes(null)) {
+        showBanner('fatal-result-banner', 'Completa tu equipo de 6 en el Draft', false);
+        return;
+      }
+      document.getElementById('fatal-result-banner').style.display = 'none';
+      document.getElementById('battle-field-container').style.display = 'flex';
+      
+      const userCard = draftRoster[0];
+      const cpuCard = database[Math.floor(Math.random() * database.length)];
+
+      document.getElementById('user-active-card').innerHTML = '';
+      document.getElementById('user-active-card').appendChild(createCardElement(userCard, false));
+
+      const cpuCardContainer = document.getElementById('cpu-active-card');
+      cpuCardContainer.innerHTML = '';
+      cpuCardContainer.appendChild(createCardElement(cpuCard, false, true));
+
+      const btnContainer = document.getElementById('attribute-buttons');
+      btnContainer.innerHTML = '';
+      
+      ['fue', 'res', 'vel', 'mic', 'tec', 'car'].forEach(stat => {
+        const btn = document.createElement('button');
+        btn.textContent = stat.toUpperCase();
+        btn.onclick = () => {
+          cpuCardContainer.innerHTML = '';
+          cpuCardContainer.appendChild(createCardElement(cpuCard, false, false));
+
+          if (userCard.stats[stat] >= cpuCard.stats[stat]) {
+            userCoins += 50;
+            updateCoinsDisplay();
+            showBanner('fatal-result-banner', `¡Ganaste! +50 Monedas. (${stat.toUpperCase()}: ${userCard.stats[stat]} vs ${cpuCard.stats[stat]})`, true);
+          } else {
+            showBanner('fatal-result-banner', `Perdiste. (${stat.toUpperCase()}: ${userCard.stats[stat]} vs ${cpuCard.stats[stat]})`, false);
+          }
+        };
+        btnContainer.appendChild(btn);
+      });
+    }
+
+    // ROYAL RUMBLE
+    let rumbleIndex = 0;
+    function startRoyalRumble() {
+      if (draftRoster.includes(null)) {
+        showBanner('rumble-result-banner', 'Completa tu equipo de 6 en el Draft', false);
+        return;
+      }
+      rumbleIndex = 1;
+      document.getElementById('rumble-result-banner').style.display = 'none';
+      document.getElementById('rumble-arena').style.display = 'block';
+      nextRumbleRound();
+    }
+
+    function nextRumbleRound() {
+      if (rumbleIndex > 24) {
+        userCoins += 250;
+        updateCoinsDisplay();
+        showBanner('rumble-result-banner', '¡Campeón del Royal Rumble! +250 Monedas.', true);
+        return;
+      }
+
+      document.getElementById('rumble-info').textContent = `Rival actual: ${rumbleIndex}/24`;
+      const userCard = draftRoster[0];
+      const cpuCard = getRandomCardByProbability('standard');
+
+      document.getElementById('rumble-user-card').innerHTML = '';
+      document.getElementById('rumble-user-card').appendChild(createCardElement(userCard, false));
+
+      const cpuContainer = document.getElementById('rumble-cpu-card');
+      cpuContainer.innerHTML = '';
+      cpuContainer.appendChild(createCardElement(cpuCard, false, true));
+
+      const btnContainer = document.getElementById('rumble-attr-buttons');
+      btnContainer.innerHTML = '';
+
+      ['fue', 'res', 'vel', 'mic', 'tec', 'car'].forEach(stat => {
+        const btn = document.createElement('button');
+        btn.textContent = stat.toUpperCase();
+        btn.onclick = () => {
+          cpuContainer.innerHTML = '';
+          cpuContainer.appendChild(createCardElement(cpuCard, false, false));
+
+          if (userCard.stats[stat] >= cpuCard.stats[stat]) {
+            rumbleIndex++;
+            userCoins += 10;
+            updateCoinsDisplay();
+            setTimeout(nextRumbleRound, 1200);
+          } else {
+            showBanner('rumble-result-banner', `Eliminado en el rival #${rumbleIndex}.`, false);
+          }
+        };
+        btnContainer.appendChild(btn);
+      });
+    }
+
+    // NUEVO MINIJUEGO: KING OF THE RING
+    let kotrRound = 1; // 1: Cuartos, 2: Semifinal, 3: Final
+    const kotrRoundNames = ["Cuartos de Final", "Semifinal", "Gran Final"];
+
+    function startKotrTournament() {
+      if (draftRoster.includes(null)) {
+        showBanner('kotr-result-banner', 'Completa tu equipo de 6 en el Draft primero', false);
+        return;
+      }
+      kotrRound = 1;
+      document.getElementById('kotr-result-banner').style.display = 'none';
+      document.getElementById('kotr-arena').style.display = 'block';
+      nextKotrRound();
+    }
+
+    function nextKotrRound() {
+      if (kotrRound > 3) {
+        userCoins += 400;
+        updateCoinsDisplay();
+        showBanner('kotr-result-banner', '¡¡FELICIDADES!! Eres el King of the Ring. +400 Monedas.', true);
+        return;
+      }
+
+      document.getElementById('kotr-round-info').textContent = `Ronda actual: ${kotrRoundNames[kotrRound - 1]}`;
+      const userCard = draftRoster[kotrRound - 1]; // Usa luchadores distintos según la ronda
+      const cpuCard = getRandomCardByProbability(kotrRound === 3 ? 'legend' : 'gold_plus');
+
+      document.getElementById('kotr-user-card').innerHTML = '';
+      document.getElementById('kotr-user-card').appendChild(createCardElement(userCard, false));
+
+      const cpuContainer = document.getElementById('kotr-cpu-card');
+      cpuContainer.innerHTML = '';
+      cpuContainer.appendChild(createCardElement(cpuCard, false, true));
+
+      const btnContainer = document.getElementById('kotr-attr-buttons');
+      btnContainer.innerHTML = '';
+
+      ['fue', 'res', 'vel', 'mic', 'tec', 'car'].forEach(stat => {
+        const btn = document.createElement('button');
+        btn.textContent = stat.toUpperCase();
+        btn.onclick = () => {
+          cpuContainer.innerHTML = '';
+          cpuContainer.appendChild(createCardElement(cpuCard, false, false));
+
+          if (userCard.stats[stat] >= cpuCard.stats[stat]) {
+            kotrRound++;
+            userCoins += 50;
+            updateCoinsDisplay();
+            setTimeout(nextKotrRound, 1200);
+          } else {
+            showBanner('kotr-result-banner', `Eliminado en ${kotrRoundNames[kotrRound - 1]}.`, false);
+          }
+        };
+        btnContainer.appendChild(btn);
+      });
+    }
+
+    updateCoinsDisplay();
+    renderCollection();
+  </script>
+</body>
+</html>
